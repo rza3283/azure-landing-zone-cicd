@@ -1,0 +1,30 @@
+project:
+  name: azure-landing-zone-cicd
+  description: Enterprise Azure Landing Zone
+
+azure:
+  subscription: Azure subscription 1
+  region: eastus
+
+environments:
+  - dev
+  - prod
+
+naming:
+  organization: Mamba IT Services
+  resource_group: rg-{project}-{environment}-{region}
+
+tags:
+  project: azure-landing-zone-cicd
+  managed_by: terraform
+  owner: cloud-engineering
+  environment:
+    - dev
+    - prod
+  cost_center: portfolio-lab
+
+governance:
+  allowed_regions:
+    - eastus
+  require_tags: true
+  enforce_https: true
