@@ -29,3 +29,15 @@ jobs:
       - run: terraform -chdir=infra/environments/${{ matrix.env }} init -input=false
       - run: terraform -chdir=infra/environments/${{ matrix.env }} validate
       - run: terraform -chdir=infra/environments/${{ matrix.env }} plan -input=false -lock=false
+  
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: terraform-linters/setup-tflint@v6
+      - run: tflint --recursive
+      - uses: bridgecrewio/checkov-action@v12
+        if: ${{ !cancelled() }}
+        with:
+          directory: infra
+          framework: terraform    
