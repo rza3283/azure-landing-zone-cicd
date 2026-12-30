@@ -11,41 +11,29 @@ resource "azurerm_resource_group" "dev" {
   }
 }
 
-resource "azurerm_virtual_network" "dev" {
-  name                = "vnet-alz-dev-eastus"
+module "network" {
+  source              = "../../modules/networking"
+  suffix              = "alz-dev-eastus"
   resource_group_name = azurerm_resource_group.dev.name
   location            = azurerm_resource_group.dev.location
-  address_space       = ["10.10.0.0/16"]
+  address_space       = "10.10.0.0/16"
+  subnet_prefix       = "10.10.1.0/24"
   tags                = azurerm_resource_group.dev.tags
 }
 
-resource "azurerm_subnet" "dev" {
-  name                 = "snet-workload-alz-dev-eastus"
-  resource_group_name  = azurerm_resource_group.dev.name
-  virtual_network_name = azurerm_virtual_network.dev.name
-  address_prefixes     = ["10.10.1.0/24"]
+moved {
+  from = azurerm_virtual_network.dev
+  to   = module.network.azurerm_virtual_network.this
 }
-
-resource "azurerm_network_security_group" "dev" {
-  name                = "nsg-alz-dev-eastus"
-  resource_group_name = azurerm_resource_group.dev.name
-  location            = azurerm_resource_group.dev.location
-  tags                = azurerm_resource_group.dev.tags
-
-  security_rule {
-    name                       = "DenyInternetInbound"
-    priority                   = 4096
-    direction                  = "Inbound"
-    access                     = "Deny"
-    protocol                   = "*"
-    source_port_range          = "*"
-    destination_port_range     = "*"
-    source_address_prefix      = "Internet"
-    destination_address_prefix = "*"
-  }
+moved {
+  from = azurerm_subnet.dev
+  to   = module.network.azurerm_subnet.this
 }
-
-resource "azurerm_subnet_network_security_group_association" "dev" {
-  subnet_id                 = azurerm_subnet.dev.id
-  network_security_group_id = azurerm_network_security_group.dev.id
+moved {
+  from = azurerm_network_security_group.dev
+  to   = module.network.azurerm_network_security_group.this
+}
+moved {
+  from = azurerm_subnet_network_security_group_association.dev
+  to   = module.network.azurerm_subnet_network_security_group_association.this
 }
